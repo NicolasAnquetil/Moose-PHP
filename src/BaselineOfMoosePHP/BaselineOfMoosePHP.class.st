@@ -1,13 +1,11 @@
 "
-I load the Moose-PHP repository: the importer of PHP projects into Famix models. Famix-Importer-Core is the language-independent importer (FamixProjectImporter, FamixImportErrorManager); Famix-PHP-Importer builds FamixPHP models from the PHP sources (with nikic/php-parser and `php/dump-ast.php`, see FamixPHPImporter).
+I load the Moose-PHP repository: Famix-PHP-Importer, the importer of PHP projects into FamixPHP models (with nikic/php-parser and `php/dump-ast.php`, see FamixPHPImporter), and its tests.
 
-Collaborators: Metacello; BaselineOfFamixPHP (NicolasAnquetil/Famix-PHP), the PHP meta-model I depend on; BaselineOfFamix (moosetechnology/Famix, groups Core and Minimal) and BaselineOfNeoJSON (svenvc/NeoJSON), loaded only when the image has none (a Moose image has both).
+Collaborators: Metacello; BaselineOfExternalParserImporter (NicolasAnquetil/ExternalParserImporter), whose FamixProjectImporter FamixPHPImporter subclasses; BaselineOfFamixPHP (NicolasAnquetil/Famix-PHP), the PHP meta-model; BaselineOfNeoJSON (svenvc/NeoJSON), loaded only when the image has none (a Moose image has it). Famix comes with the first two.
 
 Groups:
-- default: core and php
-- core: Famix-Importer-Core
-- php: Famix-PHP-Importer (with FamixPHP)
-- tests: default and both test packages
+- default: Famix-PHP-Importer
+- tests: default and Famix-PHP-Importer-Tests
 
 Main API:
 ```st
@@ -29,8 +27,8 @@ BaselineOfMoosePHP >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-			spec for: #NeedsFamix do: [ self famix: spec ].
 			spec for: #NeedsNeoJSON do: [ self neoJSON: spec ].
+			self externalParserImporter: spec.
 			self famixPHP: spec.
 			self definePackages: spec.
 			self defineGroups: spec ]
@@ -38,45 +36,34 @@ BaselineOfMoosePHP >> baseline: spec [
 
 { #category : 'accessing' }
 BaselineOfMoosePHP >> customProjectAttributes [
-	"Famix and NeoJSON are loaded only in an image that does not have them"
+	"NeoJSON is loaded only in an image that does not have it"
 
-	| attributes |
-	attributes := OrderedCollection new.
-	'BaselineOfFamix' asPackageIfAbsent: [ attributes add: #NeedsFamix ].
-	'BaselineOfNeoJSON' asPackageIfAbsent: [ attributes add: #NeedsNeoJSON ].
-	^ attributes asArray
+	'BaselineOfNeoJSON' asPackageIfAbsent: [ ^ #( #NeedsNeoJSON ) ].
+	^ #(  )
 ]
 
 { #category : 'baselines' }
 BaselineOfMoosePHP >> defineGroups: spec [
 
 	spec
-		group: 'default' with: #( 'core' 'php' );
-		group: 'core' with: #( 'Famix-Importer-Core' );
-		group: 'php' with: #( 'Famix-PHP-Importer' );
-		group: 'tests' with: #( 'default' 'Famix-Importer-Core-Tests' 'Famix-PHP-Importer-Tests' )
+		group: 'default' with: #( 'Famix-PHP-Importer' );
+		group: 'tests' with: #( 'default' 'Famix-PHP-Importer-Tests' )
 ]
 
 { #category : 'baselines' }
 BaselineOfMoosePHP >> definePackages: spec [
 
 	spec
-		package: 'Famix-Importer-Core';
-		package: 'Famix-Importer-Core-Tests' with: [ spec requires: #( 'Famix-Importer-Core' ) ];
-		package: 'Famix-PHP-Importer' with: [ spec requires: #( 'Famix-Importer-Core' 'FamixPHP' ) ];
+		package: 'Famix-PHP-Importer' with: [ spec requires: #( 'ExternalParserImporter' 'FamixPHP' ) ];
 		package: 'Famix-PHP-Importer-Tests' with: [ spec requires: #( 'Famix-PHP-Importer' ) ].
-	spec for: #NeedsFamix do: [ spec package: 'Famix-Importer-Core' with: [ spec requires: #( 'Famix' ) ] ].
 	spec for: #NeedsNeoJSON do: [ spec package: 'Famix-PHP-Importer' with: [ spec requires: #( 'NeoJSON' ) ] ]
 ]
 
 { #category : 'baselines' }
-BaselineOfMoosePHP >> famix: spec [
-	"Minimal holds Moose-Core (MooseModel, MooseEntity)"
+BaselineOfMoosePHP >> externalParserImporter: spec [
+	"FamixProjectImporter, the superclass of FamixPHPImporter"
 
-	spec baseline: 'Famix' with: [
-			spec
-				loads: #( 'Core' 'Minimal' );
-				repository: 'github://moosetechnology/Famix' ]
+	spec baseline: 'ExternalParserImporter' with: [ spec repository: 'github://NicolasAnquetil/ExternalParserImporter:master/src' ]
 ]
 
 { #category : 'baselines' }

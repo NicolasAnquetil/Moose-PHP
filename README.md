@@ -1,7 +1,7 @@
 # Moose-PHP
 A PHP importer for Moose: it builds a Famix model of a PHP project.
 
-The meta-model is in [Famix-PHP](https://github.com/NicolasAnquetil/Famix-PHP), loaded with this repository.
+The meta-model is in [Famix-PHP](https://github.com/NicolasAnquetil/Famix-PHP), the language-independent importer in [ExternalParserImporter](https://github.com/NicolasAnquetil/ExternalParserImporter); both are loaded with this repository.
 
 ## Installation
 
