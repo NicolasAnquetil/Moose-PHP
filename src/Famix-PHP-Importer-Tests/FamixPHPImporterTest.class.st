@@ -12,6 +12,12 @@ Class {
 	#package : 'Famix-PHP-Importer-Tests'
 }
 
+{ #category : 'helpers' }
+FamixPHPImporterTest >> entityNamed: aName ofType: aFamixClass [
+
+	^ (importer famixModel allWithType: aFamixClass) detect: [ :entity | entity name = aName ]
+]
+
 { #category : 'running' }
 FamixPHPImporterTest >> setUp [
 
@@ -28,8 +34,7 @@ namespace App\Model;
 class User extends Base {}
 ' ].
 	importer := FamixPHPImporter new.
-	importer sourceFolder: workFolder / 'project'.
-	importer tempJsonFolder: workFolder / 'json'
+	importer sourceFolder: workFolder / 'project'
 ]
 
 { #category : 'running' }
@@ -37,6 +42,18 @@ FamixPHPImporterTest >> tearDown [
 
 	workFolder deleteAll.
 	super tearDown
+]
+
+{ #category : 'tests' }
+FamixPHPImporterTest >> testEachASTIsVisitedWithItsSourceFile [
+
+	importer import.
+	self deny: importer hasErrors.
+	self assertCollection: importer sourceFiles hasSameElements: {
+			(workFolder / 'project' / 'index.php').
+			(workFolder / 'project' / 'Model' / 'User.php') }.
+	self assert: (self entityNamed: 'hello' ofType: FamixPHPFunction) sourceAnchor fileName equals: 'index.php'.
+	self assert: (self entityNamed: 'User' ofType: FamixPHPClass) sourceAnchor fileName equals: 'Model/User.php'
 ]
 
 { #category : 'tests' }
@@ -48,40 +65,33 @@ FamixPHPImporterTest >> testImportCreatesFamixPHPModel [
 ]
 
 { #category : 'tests' }
-FamixPHPImporterTest >> testImportReadsOneASTPerSourceFile [
-
-	importer import.
-	self deny: importer hasErrors.
-	self assertCollection: (importer fileASTs collect: [ :fileAST | fileAST key ]) hasSameElements: {
-			(workFolder / 'project' / 'index.php').
-			(workFolder / 'project' / 'Model' / 'User.php') }
-]
-
-{ #category : 'tests' }
 FamixPHPImporterTest >> testNamesAreResolved [
 
-	| classNode |
 	importer import.
-	classNode := ((importer fileASTs detect: [ :fileAST | fileAST key basename = 'User.php' ]) value first at: 'stmts') first.
-	self assert: (classNode at: 'nodeType') equals: 'Stmt_Class'.
-	self assert: ((classNode at: 'extends') at: 'name') equals: 'App\Model\Base'
+	self assert: (self entityNamed: 'User' ofType: FamixPHPClass) superclass mooseName equals: 'App.Model.Base'
 ]
 
 { #category : 'tests' }
 FamixPHPImporterTest >> testParserFailureIsRecorded [
 
-	importer dumpScript: workFolder / 'missing.php'.
+	importer phpParserFolder: workFolder / 'missing'.
 	importer import.
-	self assert: importer errors size equals: 1.
 	self assert: importer errors first key equals: FamixPHPGetASTStep new description
 ]
 
 { #category : 'tests' }
-FamixPHPImporterTest >> testUnreadableJSONIsRecordedInItsFile [
+FamixPHPImporterTest >> testSyntaxErrorIsRecordedForItsFile [
 
-	importer tempJsonFolder / 'bad.php.json' writeStreamDo: [ :stream | stream << '[ not json' ].
-	FamixPHPGetASTStep new readJsonASTsOf: importer.
-	self assertEmpty: importer fileASTs.
+	| badFile |
+	badFile := workFolder / 'project' / 'bad.php'.
+	badFile writeStreamDo: [ :stream |
+			stream << '<?php
+function (' ].
+	importer import.
 	self assert: importer errors size equals: 1.
-	self assert: (importer errors first key endsWith: 'bad.php.json')
+	self assert: importer errors first key equals: ('{1} / file:{2}' format: {
+				 FamixPHPASTToFamixStep new description.
+				 badFile fullName }).
+	self assert: (self entityNamed: 'hello' ofType: FamixPHPFunction) isNotNil.
+	self assert: (self entityNamed: 'User' ofType: FamixPHPClass) isNotNil
 ]

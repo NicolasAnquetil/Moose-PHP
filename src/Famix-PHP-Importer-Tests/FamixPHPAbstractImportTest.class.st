@@ -50,7 +50,6 @@ FamixPHPAbstractImportTest >> importAllowingErrors: phpSource [
 	self addFile: 'test.php' source: phpSource.
 	importer := FamixPHPImporter new
 		            sourceFolder: workFolder / 'project';
-		            tempJsonFolder: workFolder / 'json';
 		            yourself.
 	model := importer import
 ]
