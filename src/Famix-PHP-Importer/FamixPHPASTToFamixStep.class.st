@@ -6,6 +6,8 @@ Collaborators: FamixPHPImporter (my context: `sourceFolder`, `sourceFiles`, `wor
 Invariants:
 - the AST of the source file at index i of `sourceFiles` is in `<i>.json` of the work folder; a file the parser could not parse has `<i>.error` instead, recorded as an error of that file.
 - each file is visited in the error context of its path: an error in one file leaves the others imported.
+
+Main API: in FamixPHPImporter>>#importSteps, after FamixPHPGetASTStep; `#runOn: anImporter`.
 "
 Class {
 	#name : 'FamixPHPASTToFamixStep',

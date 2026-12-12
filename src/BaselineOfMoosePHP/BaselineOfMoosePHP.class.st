@@ -3,6 +3,11 @@ I load the Moose-PHP repository: Famix-PHP-Importer, the importer of PHP project
 
 Collaborators: Metacello; BaselineOfExternalParserImporter (moosetechnology/ExternalParserImporter), whose FamixProjectImporter FamixPHPImporter subclasses; BaselineOfFamixPHP (NicolasAnquetil/Famix-PHP), the PHP meta-model; BaselineOfNeoJSON (svenvc/NeoJSON), loaded only when the image has none (a Moose image has it). Famix comes with the first two.
 
+Invariants:
+- NeoJSON is a dependency only in an image without BaselineOfNeoJSON (attribute #NeedsNeoJSON).
+- ExternalParserImporter and FamixPHP are loaded from the head of their branch: no versions are tagged yet.
+- the PHP parser is not loaded by Metacello: it is installed with `composer install` in `php/` (README).
+
 Groups:
 - default: Famix-PHP-Importer
 - tests: default and Famix-PHP-Importer-Tests

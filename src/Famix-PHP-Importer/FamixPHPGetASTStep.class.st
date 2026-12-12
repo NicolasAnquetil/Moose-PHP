@@ -8,6 +8,8 @@ Invariants:
 - a file that does not parse does not stop the others: its `.error` file is recorded by the next step, for that file.
 - a failure of the command itself (no `php`, no parser) is an error of this step, with what the command printed (`php.log` in the work folder).
 - `#phpCode` holds no single quote: the shell quotes it with them.
+
+Main API: in FamixPHPImporter>>#importSteps, after ProjectImportGetSourcesStep; `#runOn: anImporter`. Class side, the files I write in the work folder: `#astFileAt:in:`, `#errorFileAt:in:`, `#sourceListName`, `#logName`.
 "
 Class {
 	#name : 'FamixPHPGetASTStep',
