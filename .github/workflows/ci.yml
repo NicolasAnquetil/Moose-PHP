@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # registerInIceberg needs the history
 
       - uses: shivammathur/setup-php@v2
         with:
