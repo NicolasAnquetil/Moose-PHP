@@ -1,0 +1,10 @@
+SmalltalkCISpec {
+  #loading : [
+    SCIMetacelloLoadSpec {
+      #baseline : 'MoosePHP',
+      #directory : 'src',
+      #load : [ 'tests' ],
+      #registerInIceberg : true
+    }
+  ]
+}

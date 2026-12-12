@@ -2,7 +2,7 @@
 I import a PHP project into a FamixPHPModel.
 
 My steps (`#importSteps`):
-- PHP to JSON AST: run the PHP script `dumpScript` (`php/dump-ast.php` in the Moose-PHP repository), which parses every `*.php` file of the source folder with nikic/php-parser (installed with Composer in `phpParserFolder`, by default `php-parser/` next to the image), names resolved, and writes one JSON AST per file in `tempJsonFolder`.
+- PHP to JSON AST: run the PHP script `dumpScript` (`php/dump-ast.php` in the Moose-PHP repository), which parses every `*.php` file of the source folder with nikic/php-parser (version pinned by `php/composer.json` and `php/composer.lock`, installed with `composer install` in `phpParserFolder`, by default that same `php/` folder), names resolved, and writes one JSON AST per file in `tempJsonFolder`.
 - Reading JSON AST: read the JSON ASTs into `fileASTs`.
 - JSON AST to Famix: create the FamixPHPModel (root folder: the source folder) and visit each AST into it with JsonASTToFamixPHPVisitor, in the error context of its file. There is no intermediate representation.
 - Famix symbol resolution: FamixPHPResolver finds the targets of the references the visitor recorded (`unresolvedReferences`), creating stubs for names declared outside the project.
@@ -85,10 +85,11 @@ FamixPHPImporter >> importSteps [
 
 { #category : 'initialization' }
 FamixPHPImporter >> initialize [
+	"The parser is installed with Composer next to the dump script, in the php/ folder of the Moose-PHP repository"
 
 	super initialize.
-	phpParserFolder := FileLocator imageDirectory asFileReference / 'php-parser'.
 	dumpScript := (IceRepository registeredRepositoryIncludingPackage: self class package) location / 'php' / 'dump-ast.php'.
+	phpParserFolder := dumpScript parent.
 	fileASTs := OrderedCollection new
 ]
 

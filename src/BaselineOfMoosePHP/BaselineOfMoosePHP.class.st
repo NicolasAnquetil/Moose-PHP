@@ -1,7 +1,7 @@
 "
 I load the Moose-PHP repository: Famix-PHP-Importer, the importer of PHP projects into FamixPHP models (with nikic/php-parser and `php/dump-ast.php`, see FamixPHPImporter), and its tests.
 
-Collaborators: Metacello; BaselineOfExternalParserImporter (NicolasAnquetil/ExternalParserImporter), whose FamixProjectImporter FamixPHPImporter subclasses; BaselineOfFamixPHP (NicolasAnquetil/Famix-PHP), the PHP meta-model; BaselineOfNeoJSON (svenvc/NeoJSON), loaded only when the image has none (a Moose image has it). Famix comes with the first two.
+Collaborators: Metacello; BaselineOfExternalParserImporter (moosetechnology/ExternalParserImporter), whose FamixProjectImporter FamixPHPImporter subclasses; BaselineOfFamixPHP (NicolasAnquetil/Famix-PHP), the PHP meta-model; BaselineOfNeoJSON (svenvc/NeoJSON), loaded only when the image has none (a Moose image has it). Famix comes with the first two.
 
 Groups:
 - default: Famix-PHP-Importer
@@ -63,7 +63,7 @@ BaselineOfMoosePHP >> definePackages: spec [
 BaselineOfMoosePHP >> externalParserImporter: spec [
 	"FamixProjectImporter, the superclass of FamixPHPImporter"
 
-	spec baseline: 'ExternalParserImporter' with: [ spec repository: 'github://NicolasAnquetil/ExternalParserImporter:master/src' ]
+	spec baseline: 'ExternalParserImporter' with: [ spec repository: 'github://moosetechnology/ExternalParserImporter:master/src' ]
 ]
 
 { #category : 'baselines' }
