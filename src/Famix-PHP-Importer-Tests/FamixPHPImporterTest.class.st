@@ -73,14 +73,14 @@ FamixPHPImporterTest >> testParserFailureIsRecorded [
 	importer dumpScript: workFolder / 'missing.php'.
 	importer import.
 	self assert: importer errors size equals: 1.
-	self assert: importer errors first key equals: 'phpToJsonAST'
+	self assert: importer errors first key equals: FamixPHPGetASTStep new description
 ]
 
 { #category : 'tests' }
 FamixPHPImporterTest >> testUnreadableJSONIsRecordedInItsFile [
 
 	importer tempJsonFolder / 'bad.php.json' writeStreamDo: [ :stream | stream << '[ not json' ].
-	importer readJsonAST.
+	FamixPHPGetASTStep new readJsonASTsOf: importer.
 	self assertEmpty: importer fileASTs.
 	self assert: importer errors size equals: 1.
 	self assert: (importer errors first key endsWith: 'bad.php.json')
